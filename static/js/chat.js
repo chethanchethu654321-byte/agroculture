@@ -6,6 +6,20 @@ $(function () {
   var selectedImage = null;
   var isProcessing = false;
 
+  // Load saved language preference
+  var savedLanguage = localStorage.getItem("chatLanguage") || "en";
+  $("#chatLanguage").val(savedLanguage);
+
+  // Save language preference when changed
+  $("#chatLanguage").change(function () {
+    var language = $(this).val();
+    localStorage.setItem("chatLanguage", language);
+
+    // Show language change notification
+    var languageName = $(this).find("option:selected").text();
+    appendMessage("Language changed to " + languageName, false);
+  });
+
   function appendMessage(message, isUser, imageUrl = null) {
     var messageClass = isUser ? "user-message" : "bot-message";
     var logoHTML = isUser
@@ -33,7 +47,7 @@ $(function () {
         imageHTML +
         "</div>" +
         userImageHTML +
-        "</div>"
+        "</div>",
     );
     $(".chat-messages").append(messageElement);
 
@@ -66,7 +80,7 @@ $(function () {
 
   function showTypingIndicator() {
     var typingIndicator = $(
-      '<div class="typing-indicator bot-message"><span></span><span></span><span></span></div>'
+      '<div class="typing-indicator bot-message"><span></span><span></span><span></span></div>',
     );
     $(".chat-messages").append(typingIndicator);
     $(".chat-messages").scrollTop($(".chat-messages")[0].scrollHeight);
@@ -78,13 +92,13 @@ $(function () {
 
   function disableInput() {
     $(
-      "#messageText, #chatbot-form-btn, #chatbot-form-btn-voice, #chatbot-form-btn-image"
+      "#messageText, #chatbot-form-btn, #chatbot-form-btn-voice, #chatbot-form-btn-image",
     ).prop("disabled", true);
   }
 
   function enableInput() {
     $(
-      "#messageText, #chatbot-form-btn, #chatbot-form-btn-voice, #chatbot-form-btn-image"
+      "#messageText, #chatbot-form-btn, #chatbot-form-btn-voice, #chatbot-form-btn-image",
     ).prop("disabled", false);
   }
 
@@ -128,6 +142,7 @@ $(function () {
   function sendMessage() {
     var message = $("#messageText").val().trim();
     var imageUrl = selectedImage ? $("#imagePreview").attr("src") : null;
+    var language = $("#chatLanguage").val() || "en";
 
     if ((message || selectedImage) && !isProcessing) {
       isProcessing = true;
@@ -139,6 +154,7 @@ $(function () {
 
       var formData = new FormData();
       formData.append("messageText", message);
+      formData.append("language", language);
       if (selectedImage) formData.append("image", selectedImage);
 
       $.ajax({

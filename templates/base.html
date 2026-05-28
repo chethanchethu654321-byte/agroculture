@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -42,41 +42,104 @@
             ><i class="fas fa-home"></i> Home</a
           >
         </li>
+
+        {% if session.user_id %}
+        <!-- Features Dropdown -->
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle">
+            <i class="fas fa-th"></i> Features <i class="fas fa-caret-down"></i>
+          </a>
+          <ul class="dropdown-menu">
+            <li>
+              <a href="/crop-recommendation">
+                <i class="fas fa-seedling"></i> Crop Recommendation
+              </a>
+            </li>
+            <li>
+              <a href="/crop-guide"> <i class="fas fa-book"></i> Crop Guide </a>
+            </li>
+            <li>
+              <a href="/weather"> <i class="fas fa-cloud-sun"></i> Weather </a>
+            </li>
+            <li>
+              <a href="/disease">
+                <i class="fas fa-leaf"></i> Disease Detection
+              </a>
+            </li>
+            <li>
+              <a href="/calculator">
+                <i class="fas fa-calculator"></i> Profit Calculator
+              </a>
+            </li>
+            <li>
+              <a href="/sustainability">
+                <i class="fas fa-recycle"></i> Sustainability
+              </a>
+            </li>
+            <li>
+              <a href="/krishi-seva">
+                <i class="fas fa-hands-helping"></i> Krishi Seva
+              </a>
+            </li>
+          </ul>
+        </li>
         <li>
           <a
             href="/chat"
             class="{% if request.endpoint == 'chat' %}active{% endif %}"
-            ><i class="fas fa-comments"></i> Chat</a
+            ><i class="fas fa-comments"></i> AI Chat</a
+          >
+        </li>
+        {% endif %}
+
+        <!-- Info Pages -->
+        <li>
+          <a
+            href="/about"
+            class="{% if request.endpoint == 'about' %}active{% endif %}"
+            ><i class="fas fa-info-circle"></i> About</a
           >
         </li>
         <li>
           <a
-            href="/weather"
-            class="{% if request.endpoint == 'weather' %}active{% endif %}"
-            ><i class="fas fa-cloud-sun"></i> Weather</a
+            href="/contact"
+            class="{% if request.endpoint == 'contact' %}active{% endif %}"
+            ><i class="fas fa-envelope"></i> Contact</a
           >
         </li>
+
+        <!-- User Menu -->
+        {% if session.user_id %}
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle">
+            <i class="fas fa-user-circle"></i> Account
+            <i class="fas fa-caret-down"></i>
+          </a>
+          <ul class="dropdown-menu">
+            <li>
+              <a href="/profile"> <i class="fas fa-user"></i> Profile </a>
+            </li>
+            {% if session.is_admin %}
+            <li>
+              <a href="/admin">
+                <i class="fas fa-shield-alt"></i> Admin Panel
+              </a>
+            </li>
+            {% endif %}
+            <li>
+              <a href="/logout"> <i class="fas fa-sign-out-alt"></i> Logout </a>
+            </li>
+          </ul>
+        </li>
+        {% else %}
         <li>
           <a
-            href="/disease"
-            class="{% if request.endpoint == 'disease' %}active{% endif %}"
-            ><i class="fas fa-leaf"></i> Disease</a
+            href="/login"
+            class="{% if request.endpoint == 'login' %}active{% endif %}"
+            ><i class="fas fa-sign-in-alt"></i> Login</a
           >
         </li>
-        <li>
-          <a
-            href="/calculator"
-            class="{% if request.endpoint == 'calculator' %}active{% endif %}"
-            ><i class="fas fa-calculator"></i> Calculator</a
-          >
-        </li>
-        <li>
-          <a
-            href="/sustainability"
-            class="{% if request.endpoint == 'sustainability' %}active{% endif %}"
-            ><i class="fas fa-seedling"></i> Sustainability</a
-          >
-        </li>
+        {% endif %}
       </ul>
       <button class="nav-toggle" id="navToggle">
         <i class="fas fa-bars"></i>
@@ -87,8 +150,22 @@
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
+      // Mobile nav toggle
       $("#navToggle").click(function () {
         $(".nav-links").toggleClass("show");
+      });
+
+      // Dropdown functionality
+      $(".dropdown-toggle").click(function (e) {
+        e.preventDefault();
+        $(this).parent().toggleClass("active");
+      });
+
+      // Close dropdown when clicking outside
+      $(document).click(function (e) {
+        if (!$(e.target).closest(".dropdown").length) {
+          $(".dropdown").removeClass("active");
+        }
       });
     </script>
     {% block extra_js %}{% endblock %}

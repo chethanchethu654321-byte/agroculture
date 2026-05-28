@@ -1,4 +1,63 @@
 $(function () {
+  // Get user location for weather
+  $("#getLocationWeatherBtn").click(function () {
+    if (!navigator.geolocation) {
+      $("#weatherError")
+        .text("Geolocation is not supported by your browser")
+        .show();
+      return;
+    }
+
+    $(this)
+      .prop("disabled", true)
+      .html('<i class="fas fa-spinner fa-spin"></i> Getting location...');
+
+    navigator.geolocation.getCurrentPosition(
+      function (position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+
+        $.ajax({
+          url: "/api/get-location",
+          method: "POST",
+          contentType: "application/json",
+          data: JSON.stringify({ latitude: lat, longitude: lon }),
+          success: function (data) {
+            if (data.success && data.city) {
+              $("#cityInput").val(data.city);
+              $("#getLocationWeatherBtn")
+                .prop("disabled", false)
+                .html('<i class="fas fa-map-marker-alt"></i> Use My Location');
+              // Optionally auto-trigger weather fetch
+              $("#getWeatherBtn").click();
+            } else {
+              $("#weatherError")
+                .text("Could not determine city from location")
+                .show();
+              $("#getLocationWeatherBtn")
+                .prop("disabled", false)
+                .html('<i class="fas fa-map-marker-alt"></i> Use My Location');
+            }
+          },
+          error: function () {
+            $("#weatherError").text("Error getting location details").show();
+            $("#getLocationWeatherBtn")
+              .prop("disabled", false)
+              .html('<i class="fas fa-map-marker-alt"></i> Use My Location');
+          },
+        });
+      },
+      function (error) {
+        $("#weatherError")
+          .text("Error: " + error.message)
+          .show();
+        $("#getLocationWeatherBtn")
+          .prop("disabled", false)
+          .html('<i class="fas fa-map-marker-alt"></i> Use My Location');
+      },
+    );
+  });
+
   $("#getWeatherBtn").on("click", function () {
     var city = $("#cityInput").val().trim();
     var cropType = $("#cropSelect").val();
@@ -35,7 +94,7 @@ $(function () {
         $("#windSpeed").text(weather.wind_speed + " m/s");
         $("#weatherIcon").attr(
           "src",
-          "https://openweathermap.org/img/wn/" + weather.icon + "@2x.png"
+          "https://openweathermap.org/img/wn/" + weather.icon + "@2x.png",
         );
         $("#farmingAdvice").html(formatMarkdown(response.advice));
         $("#weatherResult").show();

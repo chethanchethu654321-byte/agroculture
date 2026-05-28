@@ -31,3 +31,10 @@ def initialize_vector_store(contents):
     web_chunks = list(chain.from_iterable(split_text(content) for content in contents))
     db = Chroma.from_texts(web_chunks, embedding_function)
     return db
+
+# Initialize embeddings and vector store with persistence
+def initialize_vector_store_persistent(contents, persist_directory):
+    embedding_function = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
+    web_chunks = list(chain.from_iterable(split_text(content) for content in contents))
+    db = Chroma.from_texts(web_chunks, embedding_function, persist_directory=persist_directory)
+    return db
